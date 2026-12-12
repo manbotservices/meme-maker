@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GIF &amp; Meme Maker | ManBot</title>
+<meta name="description" content="ManBot GIF & Meme Maker turns your photo or short clip into a shareable meme or animated GIF right on your device. No login, nothing uploaded.">
+<style>
+  :root{--charcoal:#2b2b2e;--charcoal2:#1e1e21;--tile:#0d0d10;--ink:#f2f2f5;--muted:#a9a9b3;--bg:#2b2b2e;--line:#3a3a40;--gold:#e8ff47;--purple:#a855f7;--purple2:#7c3aed;--lime:#a3e635;--baby:#7dd3fc;--blue:#7dd3fc;--red:#f472b6}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+  a{color:var(--blue);text-decoration:none}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  header{background:linear-gradient(180deg,#1e1e21,#141416);border-bottom:2px solid var(--purple);box-shadow:0 2px 18px rgba(0,0,0,.55)}
+  .nav{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
+  .brand{font-weight:800;font-size:3rem;line-height:1;letter-spacing:.5px;color:#fff;white-space:nowrap}
+  .brand span{color:var(--baby)}
+  .nav nav{display:flex;align-items:center}
+  .nav a{color:#d7f9ff;margin-left:20px;font-size:.95rem}
+  .hero{background:radial-gradient(ellipse at 20% 0%,rgba(168,85,247,.28),transparent 55%),radial-gradient(ellipse at 85% 100%,rgba(125,211,252,.20),transparent 55%),linear-gradient(160deg,#333336,#232326);border-bottom:3px solid var(--lime);color:#fff;padding:44px 0 40px}
+  .hero-banner{display:flex;gap:32px;align-items:stretch;text-align:left}
+  .hero-copy{flex:1;min-width:0;align-self:center}
+  .hero h1{font-size:3.1rem;line-height:1.05;margin-bottom:10px}
+  .hero p{color:#d5d5dd;max-width:680px}
+  .price-tag{display:inline-block;margin-top:16px;background:rgba(163,230,53,.14);border:1px solid var(--lime);color:var(--lime);padding:6px 16px;border-radius:999px;font-weight:700}
+  .banner-avatar{width:240px;min-height:240px;align-self:stretch;object-fit:contain;border:3px solid rgba(255,255,255,.85);outline:3px solid var(--purple);outline-offset:4px;border-radius:16px;margin-left:auto}
+  .realbox{margin-top:18px;background:rgba(163,230,53,.10);border:2px solid var(--lime);border-radius:14px;padding:14px 16px;color:#fff}
+  .realbox strong{color:var(--lime)}
+  .realbox p{color:#fff;font-size:.95rem}
+  .demo{padding:40px 0 56px}
+  .panel{background:linear-gradient(165deg,#1a1a1e,#0d0d10 60%);border:1px solid #44444c;border-radius:16px;padding:24px;margin-bottom:20px;box-shadow:0 10px 28px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08)}
+  .panel h2{font-size:1.2rem;color:#fff;margin-bottom:6px}
+  .panel .hint{color:var(--muted);font-size:.92rem;margin-bottom:16px}
+  label{display:block;font-weight:700;color:#e8e8ee;font-size:.92rem;margin:14px 0 6px}
+  input[type=text],textarea,select{width:100%;border:1px solid #4a4a52;border-radius:10px;padding:10px 12px;font-size:.95rem;font-family:inherit;outline:none;background:#1e1e21;color:#f2f2f5}
+  input[type=text]:focus,textarea:focus,select:focus{border-color:var(--baby)}
+  input[type=file]{width:100%;border:1px dashed #4a4a52;border-radius:10px;padding:12px;background:#1e1e21;color:#f2f2f5;font-family:inherit}
+  input[type=range]{width:100%;accent-color:var(--purple)}
+  input[type=color]{width:64px;height:44px;border:1px solid #4a4a52;border-radius:10px;background:#1e1e21;padding:4px;cursor:pointer}
+  .bigbtn{display:block;width:100%;background:linear-gradient(180deg,#c084fc,var(--purple2) 55%,#5b21b6);color:#fff;box-shadow:0 0 18px rgba(168,85,247,.55),inset 0 1px 0 rgba(255,255,255,.35);border:none;border-radius:12px;padding:16px;font-size:1.05rem;font-weight:800;cursor:pointer;text-align:center}
+  .bigbtn:hover{filter:brightness(1.18)}
+  .bigbtn:disabled{background:#3a3a40;cursor:not-allowed;box-shadow:none}
+  .limebtn{display:block;width:100%;background:linear-gradient(180deg,#d9f99d,#65a30d 60%,#3f6212);color:#0d0d10;box-shadow:0 0 18px rgba(163,230,53,.45),inset 0 1px 0 rgba(255,255,255,.5);border:none;border-radius:12px;padding:16px;font-size:1.05rem;font-weight:800;cursor:pointer;text-align:center;margin-top:12px}
+  .limebtn:hover{filter:brightness(1.12)}
+  .limebtn:disabled{background:#3a3a40;color:#a9a9b3;cursor:not-allowed;box-shadow:none}
+  .ghostbtn{display:block;width:100%;background:linear-gradient(180deg,#1e1e21,#141416);color:var(--baby);border:2px solid var(--baby);border-radius:12px;padding:12px;font-weight:700;cursor:pointer;margin-top:10px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+  .bgpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-top:8px}
+  .bgcard{border:2px solid #44444c;border-radius:14px;padding:10px;cursor:pointer;background:linear-gradient(165deg,#1a1a1e,#101013);text-align:center;color:#fff;font-weight:700;font-size:.9rem}
+  .bgcard.on{border-color:var(--baby);box-shadow:0 0 0 2px var(--lime)}
+  .bgswatch{height:56px;border-radius:10px;margin-bottom:8px;border:1px solid #44444c}
+  .ideas{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:8px}
+  .idea{border:2px solid #44444c;border-radius:14px;padding:14px;cursor:pointer;background:linear-gradient(165deg,#1a1a1e,#101013);text-align:left;color:#f2f2f5;font-family:inherit;width:100%}
+  .idea:hover{border-color:var(--purple)}
+  .idea .t{font-weight:800;color:#fff}
+  .idea .b{color:var(--muted);font-size:.88rem;margin-top:2px}
+  .canvaswrap{text-align:center;background:#141416;border:1px solid #44444c;border-radius:14px;padding:16px}
+  canvas#preview{max-width:100%;height:auto;border-radius:10px;background:#000}
+  .status{margin-top:12px;font-weight:700;min-height:1.4em}
+  .status.ok{color:var(--lime)}
+  .status.err{color:var(--red)}
+  .status.info{color:var(--baby)}
+  .dlfallback{display:none;margin-top:12px;text-align:center}
+  .dlfallback img{max-width:100%;border-radius:10px;border:1px solid #44444c}
+  .dlfallback p{color:var(--muted);font-size:.9rem;margin:8px 0}
+  .pitch{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;padding:0 0 56px}
+  .pitch .panel{margin-bottom:0;border-top:5px solid var(--purple)}
+  .pitch .panel:nth-child(even){border-top-color:var(--lime)}
+  .faq details{border:1px solid #44444c;border-radius:12px;padding:14px 16px;margin-bottom:10px;background:linear-gradient(165deg,#1a1a1e,#0d0d10)}
+  .faq summary{font-weight:800;color:#fff;cursor:pointer}
+  .faq p{color:var(--muted);margin-top:8px;font-size:.95rem}
+  .trustbar{background:linear-gradient(180deg,#1e1e21,#141416);border-top:3px solid var(--lime);padding:20px 16px;text-align:center}
+  .trustbar .tb-title{color:var(--lime);font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:.8rem;margin-bottom:10px}
+  .trustbar ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px 26px;justify-content:center}
+  .trustbar li{color:#fff;font-weight:700;font-size:1rem}
+  .trustbar li::before{content:"★ ";color:var(--purple)}
+  .trustbar p{color:#a9a9b3;font-size:.9rem;margin:10px auto 0;max-width:640px}
+  footer{background:#141416;border-top:3px solid var(--purple);color:#a9a9b3;text-align:center;padding:26px 0;font-size:.9rem}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:#1e1e21;border:1px solid var(--lime);color:#fff;padding:14px 22px;border-radius:12px;font-weight:700;box-shadow:0 16px 40px rgba(0,0,0,.3);transition:transform .35s ease;z-index:50;max-width:92vw;text-align:center}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  @media(max-width:820px){.brand{font-size:1.9rem}.hero-banner{gap:16px}.hero h1{font-size:2.1rem}.banner-avatar{width:110px;min-height:0;height:auto;max-height:190px;align-self:center}.row,.row3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="https://manbotservices.com">Man<span>Bot</span></a>
+    <nav><a href="https://manbotservices.com#pricing">Pricing</a><a href="https://manbotservices.com#contact">Contact</a></nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap hero-banner">
+    <div class="hero-copy">
+      <h1>GIF &amp; Meme Maker</h1>
+      <p>Turn your photo or short clip into a meme or animated GIF in under a minute — big captions, your colors, ready to post everywhere.</p>
+      <span class="price-tag">$4.99/mo · BOGO mix-and-match · in All Access $199/mo</span>
+      <div class="realbox">
+        <p><strong>⚡ This one really works — right here, right now.</strong> It runs locally on your device: no login, nothing you upload ever leaves your phone or computer, and the download is a real PNG, JPG or animated GIF file.</p>
+      </div>
+    </div>
+    <img class="banner-avatar" src="manbot-avatar.webp" alt="ManBot avatar">
+  </div>
+</div>
+
+<div class="wrap demo">
+
+  <div class="panel">
+    <h2>🖼️ 1. Pick your picture</h2>
+    <p class="hint">Upload a photo, or start from a built-in background. A short video clip works too — see step 4 to turn it into an animated GIF.</p>
+    <label for="photoInput">Upload a photo</label>
+    <input type="file" id="photoInput" accept="image/*">
+    <div class="status info" id="photoStatus"></div>
+    <label>Or use a built-in background</label>
+    <div class="bgpick" id="bgPick"></div>
+  </div>
+
+  <div class="panel">
+    <h2>✍️ 2. Add your captions</h2>
+    <p class="hint">Classic meme style: big text top and bottom. Leave either one blank if you only want one line.</p>
+    <div class="row">
+      <div><label for="topText">Top text</label><input type="text" id="topText" maxlength="90" value="WHEN THE GROUP CHAT"></div>
+      <div><label for="bottomText">Bottom text</label><input type="text" id="bottomText" maxlength="90" value="FINALLY AGREES ON DINNER"></div>
+    </div>
+    <div class="row3">
+      <div><label for="fontSize">Text size: <span id="fontSizeVal">64</span></label><input type="range" id="fontSize" min="24" max="140" value="64"></div>
+      <div><label for="textColor">Text color</label><input type="color" id="textColor" value="#ffffff"></div>
+      <div><label for="outlineColor">Outline color</label><input type="color" id="outlineColor" value="#000000"></div>
+    </div>
+    <div class="row">
+      <div><label for="outlineWidth">Outline thickness: <span id="outlineVal">8</span></label><input type="range" id="outlineWidth" min="0" max="24" value="8"></div>
+      <div><label for="allCaps">Style</label>
+        <select id="allCaps"><option value="caps" selected>ALL CAPS (classic meme)</option><option value="asis">As typed</option></select>
+      </div>
+    </div>
+    <label>Need an idea? Tap one:</label>
+    <div class="ideas" id="ideaList"></div>
+  </div>
+
+  <div class="panel">
+    <h2>👀 3. Preview &amp; download your meme</h2>
+    <p class="hint">This is exactly what downloads — full size, not a thumbnail.</p>
+    <div class="canvaswrap"><canvas id="preview" width="1080" height="1080"></canvas></div>
+    <div class="row" style="margin-top:16px">
+      <button class="bigbtn" id="dlPng" type="button">⬇️ Download PNG</button>
+      <button class="bigbtn" id="dlJpg" type="button">⬇️ Download JPG</button>
+    </div>
+    <div class="status" id="dlStatus"></div>
+    <div class="dlfallback" id="dlFallback">
+      <p id="dlFallbackNote"></p>
+      <img id="dlFallbackImg" alt="Your finished meme — long-press or right-click to save">
+      <p><a id="dlFallbackLink" href="#" download="manbot-meme.png">Tap here if the download didn't start</a></p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>🎞️ 4. Turn a short clip into an animated GIF</h2>
+    <p class="hint">Upload a short video (a few seconds is perfect). ManBot grabs frames from it, stamps your captions on every frame, and builds a real animated GIF on your device. Long clips get trimmed to the first 6 seconds so the file stays shareable.</p>
+    <label for="clipInput">Upload a short video clip</label>
+    <input type="file" id="clipInput" accept="video/*">
+    <div class="status info" id="clipStatus"></div>
+    <div class="row">
+      <div><label for="gifFps">Smoothness (frames per second)</label>
+        <select id="gifFps"><option value="8">8 fps — smaller file</option><option value="10" selected>10 fps — balanced</option><option value="12">12 fps — smoother, bigger</option></select>
+      </div>
+      <div><label for="gifWidth">GIF width</label>
+        <select id="gifWidth"><option value="360">360px — smallest</option><option value="480" selected>480px — recommended</option><option value="640">640px — sharper, bigger</option></select>
+      </div>
+    </div>
+    <button class="limebtn" id="makeGif" type="button" disabled>🎞️ Make my animated GIF</button>
+    <div class="status" id="gifStatus"></div>
+    <div class="dlfallback" id="gifFallback">
+      <p id="gifFallbackNote"></p>
+      <img id="gifFallbackImg" alt="Your animated GIF — long-press or right-click to save">
+      <p><a id="gifFallbackLink" href="#" download="manbot-meme.gif">Tap here if the download didn't start</a></p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>💾 5. Save your caption presets</h2>
+    <p class="hint">Save your caption text and styling to a small file on your device, and load it back any time — handy for a running series.</p>
+    <div class="row">
+      <button class="ghostbtn" id="savePreset" type="button">💾 Save preset file</button>
+      <div><label for="loadPreset" style="margin-top:10px">📂 Load preset file</label><input type="file" id="loadPreset" accept=".json,application/json"></div>
+    </div>
+    <div class="status" id="presetStatus"></div>
+    <a class="bigbtn" style="margin-top:18px;text-decoration:none" href="mailto:aaron@manbotservices.com?subject=Get%20GIF%20%26%20Meme%20Maker%20%E2%80%94%20%244.99%2Fmo&body=Hi%20Aaron%2C%20I%27d%20like%20the%20ManBot%20GIF%20%26%20Meme%20Maker%20for%20%244.99%2Fmo.">Get GIF &amp; Meme Maker — $4.99/mo</a>
+  </div>
+
+  <div class="panel faq">
+    <h2>❓ Questions</h2>
+    <details><summary>Does this really work, or is it a demo?</summary><p>It really works. The meme maker and the GIF maker both run locally on your device — your photo or clip is never uploaded anywhere, and the file you download is the finished meme or animated GIF, ready to post.</p></details>
+    <details><summary>Why does my GIF look a little grainy?</summary><p>GIFs are limited to 256 colors, so photos get simplified when they're converted — that's true of every GIF maker, not just this one. Pick 640px width for the sharpest result, or use PNG for a still meme when you want perfect quality.</p></details>
+    <details><summary>How long can my clip be?</summary><p>The first 6 seconds get used, which keeps the GIF small enough to share anywhere. Short, punchy clips make the best GIFs anyway.</p></details>
+    <details><summary>What does it cost?</summary><p>$4.99/mo on its own, it counts in BOGO mix-and-match, and it's included in All Access at $199/mo.</p></details>
+  </div>
+
+</div>
+
+<div class="wrap pitch">
+  <div class="panel"><h2>⚡ Under a minute</h2><p class="hint" style="margin:0">Photo in, captions on, download out. No account, no waiting, no watermark.</p></div>
+  <div class="panel"><h2>🔒 Private by design</h2><p class="hint" style="margin:0">Everything happens locally on your device. Your pictures and clips never leave it.</p></div>
+  <div class="panel"><h2>📣 Pairs with Multi-Poster</h2><p class="hint" style="margin:0">Make the meme here, then send it to Facebook, Instagram, Threads, TikTok and X in one post.</p></div>
+</div>
+
+<div class="trustbar">
+  <div class="tb-title">Built Different</div>
+  <ul><li>Private &amp; Secure</li><li>No Data Harvesting</li><li>No Data-Center Clouds</li><li>No Electric-Grid Spikes</li></ul>
+  <p>ManBot runs lean and local-minded — your business stays your business.</p>
+</div>
+
+<footer>
+  <div class="wrap">ManBot (Aaron Villa) · <a href="mailto:aaron@manbotservices.com">aaron@manbotservices.com</a> · <a href="https://manbotservices.com">manbotservices.com</a></div>
+</footer>
+
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},3400)}
+function setStatus(id,msg,cls){var el=$(id);el.textContent=msg;el.className='status '+(cls||'info')}
+
+/* ---------- backgrounds ---------- */
+var BACKGROUNDS=[
+ {name:'Neon Purple',type:'grad',stops:['#7c3aed','#2e1065']},
+ {name:'Lime Pop',type:'grad',stops:['#a3e635','#14532d']},
+ {name:'Baby Blue',type:'grad',stops:['#7dd3fc','#1e3a5f']},
+ {name:'Sunset',type:'grad',stops:['#f472b6','#7c2d12']},
+ {name:'Charcoal',type:'grad',stops:['#3a3a40','#0d0d10']},
+ {name:'Gold Rush',type:'grad',stops:['#e8ff47','#713f12']}
+];
+var bgIndex=0, photoImg=null, photoName='';
+var bgPick=$('bgPick');
+BACKGROUNDS.forEach(function(bg,i){
+  var b=document.createElement('button');b.type='button';b.className='bgcard'+(i===0?' on':'');
+  b.innerHTML='<div class="bgswatch" style="background:linear-gradient(160deg,'+bg.stops[0]+','+bg.stops[1]+')"></div>'+bg.name;
+  b.addEventListener('click',function(){
+    bgIndex=i;photoImg=null;photoName='';$('photoInput').value='';
+    Array.prototype.forEach.call(bgPick.children,function(c,j){c.classList.toggle('on',j===i)});
+    setStatus('photoStatus','Using the '+bg.name+' background.','ok');draw();
+  });
+  bgPick.appendChild(b);
+});
+
+/* ---------- caption ideas ---------- */
+var IDEAS=[
+ ['WHEN THE GROUP CHAT','FINALLY AGREES ON DINNER'],
+ ['ME: I WILL SAVE MONEY','ALSO ME:'],
+ ['NOBODY:','ABSOLUTELY NOBODY:'],
+ ['THAT FRIDAY FEELING','WHEN THE SHIFT ENDS'],
+ ['EXPECTATION','REALITY'],
+ ['TELL ME YOU ARE FROM TEXAS','WITHOUT TELLING ME'],
+ ['POV: THE WIFI DROPS','DURING THE BIG GAME'],
+ ['ONE MORE EPISODE','SAID NO ONE EVER AT 9PM']
+];
+var ideaList=$('ideaList');
+IDEAS.forEach(function(pair){
+  var b=document.createElement('button');b.type='button';b.className='idea';
+  b.innerHTML='<div class="t"></div><div class="b"></div>';
+  b.children[0].textContent=pair[0];b.children[1].textContent=pair[1];
+  b.addEventListener('click',function(){
+    $('topText').value=pair[0];$('bottomText').value=pair[1];draw();
+    toast('Caption loaded — make it yours ✍️');
+  });
+  ideaList.appendChild(b);
+});
+
+/* ---------- drawing ---------- */
+var canvas=$('preview'), ctx=canvas.getContext('2d');
+function settings(){
+  return {
+    top:$('topText').value, bottom:$('bottomText').value,
+    size:parseInt($('fontSize').value,10)||64,
+    color:$('textColor').value, outline:$('outlineColor').value,
+    outlineW:parseInt($('outlineWidth').value,10)||0,
+    caps:$('allCaps').value==='caps'
+  };
+}
+function wrapText(c,text,maxWidth){
+  var words=text.split(/\s+/).filter(Boolean),lines=[],line='';
+  words.forEach(function(w){
+    var test=line?line+' '+w:w;
+    if(c.measureText(test).width>maxWidth&&line){lines.push(line);line=w}else{line=test}
+  });
+  if(line)lines.push(line);
+  return lines.length?lines:[''];
+}
+function drawCaption(c,text,W,yTop,s,fromTop){
+  if(!text.trim())return;
+  var t=s.caps?text.toUpperCase():text;
+  var size=Math.max(14,Math.round(s.size*(W/1080)));
+  c.font='900 '+size+'px Impact,"Arial Black",Arial,sans-serif';
+  c.textAlign='center';c.textBaseline='top';c.lineJoin='round';
+  var lines=wrapText(c,t,W*0.94),lh=size*1.08,blockH=lines.length*lh;
+  var y=fromTop?yTop:(yTop-blockH);
+  lines.forEach(function(line,i){
+    var ly=y+i*lh;
+    if(s.outlineW>0){c.strokeStyle=s.outline;c.lineWidth=Math.max(1,s.outlineW*(W/1080));c.strokeText(line,W/2,ly)}
+    c.fillStyle=s.color;c.fillText(line,W/2,ly);
+  });
+}
+function paintBase(c,W,H){
+  if(photoImg){
+    var scale=Math.max(W/photoImg.naturalWidth,H/photoImg.naturalHeight);
+    var w=photoImg.naturalWidth*scale,h=photoImg.naturalHeight*scale;
+    c.drawImage(photoImg,(W-w)/2,(H-h)/2,w,h);
+  }else{
+    var bg=BACKGROUNDS[bgIndex],g=c.createLinearGradient(0,0,W,H);
+    g.addColorStop(0,bg.stops[0]);g.addColorStop(1,bg.stops[1]);
+    c.fillStyle=g;c.fillRect(0,0,W,H);
+    c.fillStyle='rgba(255,255,255,.08)';
+    for(var i=0;i<7;i++){c.beginPath();c.arc(W*(0.12+i*0.13),H*(i%2?0.22:0.78),W*0.09,0,Math.PI*2);c.fill()}
+  }
+}
+function draw(){
+  var W=canvas.width,H=canvas.height,s=settings();
+  paintBase(ctx,W,H);
+  drawCaption(ctx,s.top,W,H*0.035,s,true);
+  drawCaption(ctx,s.bottom,W,H*0.965,s,false);
+}
+['topText','bottomText','fontSize','textColor','outlineColor','outlineWidth','allCaps'].forEach(function(id){
+  $(id).addEventListener('input',function(){
+    $('fontSizeVal').textContent=$('fontSize').value;
+    $('outlineVal').textContent=$('outlineWidth').value;
+    draw();
+  });
+});
+
+/* ---------- photo upload ---------- */
+$('photoInput').addEventListener('change',function(){
+  var f=this.files&&this.files[0];
+  if(!f)return;
+  if(!/^image\//.test(f.type)){setStatus('photoStatus','That file is not a photo — pick an image file (PNG, JPG, etc.).','err');return}
+  var url=URL.createObjectURL(f),img=new Image();
+  img.onload=function(){
+    photoImg=img;photoName=f.name;
+    Array.prototype.forEach.call(bgPick.children,function(c){c.classList.remove('on')});
+    setStatus('photoStatus','Photo loaded: '+f.name+' ('+img.naturalWidth+'×'+img.naturalHeight+'). Add your captions below.','ok');
+    draw();
+  };
+  img.onerror=function(){setStatus('photoStatus','Could not read that photo — try a different image file.','err')};
+  img.src=url;
+});
+
+/* ---------- download helpers (never silent) ---------- */
+function downloadBlob(blob,filename,statusId,fallbackId,fallbackImgId,fallbackLinkId,noteId,note){
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');a.href=url;a.download=filename;
+  document.body.appendChild(a);a.click();a.remove();
+  var fb=$(fallbackId);fb.style.display='block';
+  $(fallbackImgId).src=url;
+  var link=$(fallbackLinkId);link.href=url;link.setAttribute('download',filename);
+  $(noteId).textContent=note;
+  setStatus(statusId,'Done — '+filename+' ('+Math.max(1,Math.round(blob.size/1024))+' KB) should be in your downloads. If it did not start, use the link under the preview below.','ok');
+  toast('Saved: '+filename+' ⬇️');
+}
+function downloadCanvas(type,ext){
+  try{
+    if(canvas.toBlob){
+      canvas.toBlob(function(blob){
+        if(!blob){setStatus('dlStatus','The download could not be created in this browser — try the other format, or long-press the preview to save it.','err');return}
+        downloadBlob(blob,'manbot-meme.'+ext,'dlStatus','dlFallback','dlFallbackImg','dlFallbackLink','dlFallbackNote','Your meme is ready. If the download did not start automatically, long-press (or right-click) this image to save it:');
+      },type,0.92);
+    }else{
+      var a=document.createElement('a');a.href=canvas.toDataURL(type,0.92);a.download='manbot-meme.'+ext;
+      document.body.appendChild(a);a.click();a.remove();
+      setStatus('dlStatus','Download started: manbot-meme.'+ext,'ok');
+    }
+  }catch(e){
+    setStatus('dlStatus','Download blocked by this browser ('+e.message+'). Long-press or right-click the preview above to save the image instead.','err');
+  }
+}
+$('dlPng').addEventListener('click',function(){downloadCanvas('image/png','png')});
+$('dlJpg').addEventListener('click',function(){downloadCanvas('image/jpeg','jpg')});
+
+/* ---------- presets ---------- */
+$('savePreset').addEventListener('click',function(){
+  var s=settings();
+  var data=JSON.stringify({app:'manbot-meme-maker',version:1,top:s.top,bottom:s.bottom,size:s.size,color:s.color,outline:s.outline,outlineW:s.outlineW,caps:s.caps,bg:bgIndex},null,2);
+  downloadBlob(new Blob([data],{type:'application/json'}),'manbot-meme-preset.json','presetStatus','dlFallback','dlFallbackImg','dlFallbackLink','dlFallbackNote','Preset file ready (the image above is your current meme).');
+});
+$('loadPreset').addEventListener('change',function(){
+  var f=this.files&&this.files[0];if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){
+    try{
+      var d=JSON.parse(r.result);
+      if(d.app!=='manbot-meme-maker')throw new Error('not a ManBot meme preset');
+      $('topText').value=d.top||'';$('bottomText').value=d.bottom||'';
+      $('fontSize').value=d.size||64;$('textColor').value=d.color||'#ffffff';
+      $('outlineColor').value=d.outline||'#000000';$('outlineWidth').value=(d.outlineW==null?8:d.outlineW);
+      $('allCaps').value=d.caps?'caps':'asis';
+      $('fontSizeVal').textContent=$('fontSize').value;$('outlineVal').textContent=$('outlineWidth').value;
+      if(typeof d.bg==='number'&&BACKGROUNDS[d.bg]&&!photoImg){
+        bgIndex=d.bg;
+        Array.prototype.forEach.call(bgPick.children,function(c,j){c.classList.toggle('on',j===bgIndex)});
+      }
+      draw();
+      setStatus('presetStatus','Preset loaded from '+f.name+'.','ok');
+    }catch(e){
+      setStatus('presetStatus','Could not load that file — it is not a ManBot meme preset ('+e.message+'). Your current captions are unchanged.','err');
+    }
+  };
+  r.onerror=function(){setStatus('presetStatus','Could not read that file — try again.','err')};
+  r.readAsText(f);
+});
+
+/* ---------- GIF encoder (GIF89a + LZW, no libraries) ---------- */
+// Fixed 256-color palette: 3 bits red, 3 bits green, 2 bits blue.
+function buildPalette(){
+  var pal=new Uint8Array(256*3);
+  for(var i=0;i<256;i++){
+    var r=(i>>5)&7,g=(i>>2)&7,b=i&3;
+    pal[i*3]=Math.round(r*255/7);pal[i*3+1]=Math.round(g*255/7);pal[i*3+2]=Math.round(b*255/3);
+  }
+  return pal;
+}
+function quantize(rgba,count){
+  var idx=new Uint8Array(count);
+  for(var i=0;i<count;i++){
+    var o=i*4;
+    idx[i]=(((rgba[o]>>5)&7)<<5)|(((rgba[o+1]>>5)&7)<<2)|((rgba[o+2]>>6)&3);
+  }
+  return idx;
+}
+function lzwEncode(indices){
+  var out=[],cur=0,curBits=0;
+  function emit(code,size){
+    cur|=code<<curBits;curBits+=size;
+    while(curBits>=8){out.push(cur&255);cur>>=8;curBits-=8}
+  }
+  var CLEAR=256,EOI=257;
+  var dict,nextCode,codeSize;
+  function reset(){dict={};nextCode=258;codeSize=9}
+  reset();emit(CLEAR,codeSize);
+  var prefix=indices[0];
+  for(var i=1;i<indices.length;i++){
+    var k=indices[i],key=prefix*256+k;
+    if(dict[key]!==undefined){prefix=dict[key]}
+    else{
+      emit(prefix,codeSize);
+      if(nextCode<4096){
+        dict[key]=nextCode++;
+        if(nextCode-1>=(1<<codeSize)&&codeSize<12)codeSize++;
+      }else{
+        emit(CLEAR,codeSize);reset();
+      }
+      prefix=k;
+    }
+  }
+  emit(prefix,codeSize);emit(EOI,codeSize);
+  if(curBits>0)out.push(cur&255);
+  // split into <=255-byte sub-blocks
+  var blocks=[];
+  for(var j=0;j<out.length;j+=255){
+    var chunk=out.slice(j,j+255);
+    blocks.push(chunk.length);
+    for(var m=0;m<chunk.length;m++)blocks.push(chunk[m]);
+  }
+  blocks.push(0);
+  return blocks;
+}
+function encodeGif(frames,W,H,delayCs){
+  var pal=buildPalette(),bytes=[];
+  function pushStr(s){for(var i=0;i<s.length;i++)bytes.push(s.charCodeAt(i)&255)}
+  function push16(v){bytes.push(v&255,(v>>8)&255)}
+  pushStr('GIF89a');push16(W);push16(H);
+  bytes.push(0xF7,0,0); // global color table, 256 colors
+  for(var i=0;i<pal.length;i++)bytes.push(pal[i]);
+  // NETSCAPE2.0 looping extension
+  bytes.push(0x21,0xFF,11);pushStr('NETSCAPE2.0');bytes.push(3,1,0,0,0);
+  frames.forEach(function(idx){
+    bytes.push(0x21,0xF9,4,0);push16(delayCs);bytes.push(0,0); // graphic control
+    bytes.push(0x2C);push16(0);push16(0);push16(W);push16(H);bytes.push(0);
+    bytes.push(8); // LZW minimum code size
+    var blocks=lzwEncode(idx);
+    for(var j=0;j<blocks.length;j++)bytes.push(blocks[j]);
+  });
+  bytes.push(0x3B);
+  return new Blob([new Uint8Array(bytes)],{type:'image/gif'});
+}
+
+/* ---------- clip -> GIF ---------- */
+var clipFile=null,clipURL=null;
+$('clipInput').addEventListener('change',function(){
+  var f=this.files&&this.files[0];if(!f)return;
+  if(!/^video\//.test(f.type)){setStatus('clipStatus','That file is not a video — pick a video clip (MP4, MOV, WebM).','err');$('makeGif').disabled=true;return}
+  clipFile=f;
+  if(clipURL)URL.revokeObjectURL(clipURL);
+  clipURL=URL.createObjectURL(f);
+  $('makeGif').disabled=false;
+  setStatus('clipStatus','Clip loaded: '+f.name+'. Your captions from step 2 will be stamped on every frame. Hit the green button.','ok');
+});
+function seekTo(video,t){
+  return new Promise(function(resolve,reject){
+    var done=false;
+    var timer=setTimeout(function(){if(!done){done=true;reject(new Error('seek timed out at '+t.toFixed(2)+'s'))}},6000);
+    video.onseeked=function(){if(!done){done=true;clearTimeout(timer);resolve()}};
+    video.onerror=function(){if(!done){done=true;clearTimeout(timer);reject(new Error('video could not be read'))}};
+    video.currentTime=t;
+  });
+}
+$('makeGif').addEventListener('click',function(){
+  if(!clipFile||!clipURL){setStatus('gifStatus','Upload a short video clip first (step 4, file picker above).','err');return}
+  var btn=$('makeGif');btn.disabled=true;
+  var fps=parseInt($('gifFps').value,10)||10;
+  var targetW=parseInt($('gifWidth').value,10)||480;
+  var video=document.createElement('video');
+  video.muted=true;video.playsInline=true;video.preload='auto';video.src=clipURL;
+  setStatus('gifStatus','Reading your clip…','info');
+  video.onloadedmetadata=function(){
+    var dur=Math.min(video.duration||0,6);
+    if(!isFinite(dur)||dur<=0){btn.disabled=false;setStatus('gifStatus','Could not read that clip length — try a different video file (MP4 works best).','err');return}
+    var W=targetW,H=Math.max(2,Math.round(targetW*(video.videoHeight/Math.max(1,video.videoWidth))));
+    if(H%2)H+=1;
+    var frameCount=Math.max(2,Math.floor(dur*fps));
+    var fc=document.createElement('canvas');fc.width=W;fc.height=H;
+    var fx=fc.getContext('2d',{willReadFrequently:true});
+    var s=settings(),frames=[],i=0;
+    setStatus('gifStatus','Grabbing '+frameCount+' frames from your clip…','info');
+    (function next(){
+      if(i>=frameCount){
+        try{
+          setStatus('gifStatus','Building your animated GIF…','info');
+          var blob=encodeGif(frames,W,H,Math.round(100/fps));
+          downloadBlob(blob,'manbot-meme.gif','gifStatus','gifFallback','gifFallbackImg','gifFallbackLink','gifFallbackNote','Your animated GIF is ready — it should be playing below. If the download did not start, long-press (or right-click) it to save:');
+        }catch(e){
+          setStatus('gifStatus','GIF build failed: '+e.message+'. Try a shorter clip or 360px width.','err');
+        }
+        btn.disabled=false;return;
+      }
+      var t=Math.min(dur-0.01,(i+0.5)/fps);
+      seekTo(video,t).then(function(){
+        fx.drawImage(video,0,0,W,H);
+        drawCaption(fx,s.top,W,H*0.035,s,true);
+        drawCaption(fx,s.bottom,W,H*0.965,s,false);
+        frames.push(quantize(fx.getImageData(0,0,W,H).data,W*H));
+        i++;
+        setStatus('gifStatus','Grabbing frames… '+i+' of '+frameCount,'info');
+        next();
+      }).catch(function(e){
+        btn.disabled=false;
+        setStatus('gifStatus','Could not grab frames from that clip ('+e.message+'). Some phone videos use formats browsers cannot read — try an MP4 clip. Nothing was downloaded.','err');
+      });
+    })();
+  };
+  video.onerror=function(){
+    btn.disabled=false;
+    setStatus('gifStatus','This browser could not open that video file. Try an MP4 clip — nothing was downloaded.','err');
+  };
+});
+
+draw();
+})();
+</script>
+</body>
+</html>
