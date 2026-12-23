@@ -96,6 +96,28 @@
 .wf-loaded{display:none;margin-top:10px;padding:10px 12px;border:1px solid #38bdf8;border-radius:10px;background:rgba(56,189,248,.12);color:#e0f2fe;font-size:.95rem}
 @media(max-width:620px){.wf-label{min-width:100%}.wf-step{padding:5px 8px;font-size:.86rem}}
 </style>
+<style id="libStyle">
+/* Characters & Templates library (collapsing panel) */
+details.libpanel{padding:0;overflow:hidden}
+details.libpanel>summary{list-style:none;cursor:pointer;padding:24px;font-size:1.2rem;font-weight:800;color:#fff}
+details.libpanel>summary::-webkit-details-marker{display:none}
+details.libpanel>summary .libchev{color:var(--lime);font-size:.92rem;font-weight:800;float:right;margin-top:4px}
+details.libpanel .libbody{padding:0 24px 24px}
+.libsub{font-size:1.05rem;color:#fff;font-weight:800;margin:18px 0 8px}
+.chiprow{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{border:2px solid #4a4a52;background:#1e1e21;color:#f2f2f5;border-radius:999px;padding:10px 16px;font-size:1rem;font-weight:700;cursor:pointer;font-family:inherit}
+.chip:hover{border-color:var(--purple)}
+.chip.on{border-color:var(--lime);background:rgba(163,230,53,.14);color:var(--lime)}
+.libgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-top:10px}
+.libcard{border:2px solid #44444c;border-radius:14px;padding:8px;background:linear-gradient(165deg,#1a1a1e,#101013);cursor:pointer;text-align:center;color:#f2f2f5;font-family:inherit;width:100%}
+.libcard:hover{border-color:var(--baby)}
+.libcard img{width:100%;height:120px;object-fit:cover;border-radius:10px;background:#000;display:block}
+.libcard .ln{font-weight:700;font-size:.9rem;margin-top:8px;line-height:1.3}
+.libcard .ls{color:var(--muted);font-size:.75rem;margin-top:3px;line-height:1.3}
+.libcard .lerr{display:none;color:var(--red);font-size:.8rem;font-weight:700;margin-top:6px;line-height:1.35}
+.libcard.failed{border-color:var(--red)}
+.libcard.failed .lerr{display:block}
+</style>
 <style id="mbpStyle">
 /* Pacing ManBot header character 2026-12-19 */
 .mbp-track{position:relative;height:150px;overflow:visible;min-width:0}
@@ -259,6 +281,20 @@
     <label>Or use a built-in background</label>
     <div class="bgpick" id="bgPick"></div>
   </div>
+
+  <details class="panel libpanel" id="libPanel">
+    <summary>🐸 Characters &amp; Templates <span class="libchev">tap to expand ▾</span></summary>
+    <div class="libbody">
+      <p class="hint">Free popular meme templates, plus the classic characters — Pepe, Doge, Wojak and the rest. Tap any picture and it loads straight into the editor in step 1, ready for your captions in step 2. These load into the still meme editor (steps 1–3); the animated GIF in step 4 is built from a video clip.</p>
+      <div class="libsub">⭐ Popular templates — free from Imgflip</div>
+      <button class="ghostbtn" id="libShowTemplates" type="button">⭐ Show popular templates</button>
+      <div class="libsub">🎭 Popular characters — openly licensed, via Openverse</div>
+      <p class="hint" style="margin-bottom:6px">Tap a character to search for it. Every result shows its license under the picture.</p>
+      <div class="chiprow" id="chipRow"></div>
+      <div class="status info" id="libStatus"></div>
+      <div class="libgrid" id="libGrid"></div>
+    </div>
+  </details>
 
   <div class="panel">
     <h2>✍️ 2. Add your captions</h2>
@@ -673,6 +709,128 @@ $('makeGif').addEventListener('click',function(){
     btn.disabled=false;
     setStatus('gifStatus','This browser could not open that video file. Try an MP4 clip — nothing was downloaded — demo preview only.','err');
   };
+});
+
+/* ---------- Characters & Templates library ---------- */
+var libGrid=$('libGrid'), libPanel=$('libPanel'), libBusy=false, libTemplatesLoaded=false;
+function libLoadIntoEditor(img,label){
+  photoImg=img;photoName=label;
+  Array.prototype.forEach.call(bgPick.children,function(c){c.classList.remove('on')});
+  var pi=$('photoInput');if(pi)pi.value='';
+  setStatus('photoStatus','Loaded into the editor: '+label+' ('+img.naturalWidth+'×'+img.naturalHeight+'). Add your captions in step 2.','ok');
+  draw();
+  toast('🖼️ "'+label+'" is in the editor — add your captions in step 2');
+  var pv=$('preview');if(pv&&pv.scrollIntoView)pv.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function libMarkFailed(card,msg){
+  card.classList.add('failed');
+  var e=card.querySelector('.lerr');if(e)e.textContent=msg;
+}
+function libLoadRemote(item,card){
+  setStatus('libStatus','Loading "'+item.name+'" into the editor…','info');
+  function fail(){
+    libMarkFailed(card,'⚠ This host blocks direct loading, so this one can\'t go into the editor. Tap another picture instead.');
+    setStatus('libStatus','That picture\'s host blocks direct loading — it can\'t be used in the editor. Try another one.','err');
+  }
+  function useImg(img){libLoadIntoEditor(img,item.name);setStatus('libStatus','"'+item.name+'" is loaded in the editor above.','ok');}
+  // Route through fetch -> Blob so the canvas stays clean for export.
+  fetch(item.url,{mode:'cors'}).then(function(r){
+    if(!r.ok)throw new Error('http '+r.status);
+    return r.blob();
+  }).then(function(blob){
+    if(!/^image\//.test(blob.type||''))throw new Error('not an image');
+    var ou=URL.createObjectURL(blob),img=new Image();
+    img.onload=function(){useImg(img)};
+    img.onerror=function(){URL.revokeObjectURL(ou);fail()};
+    img.src=ou;
+  }).catch(function(){
+    // Fallback: anonymous-CORS image load (still canvas-safe if it succeeds).
+    var img=new Image();img.crossOrigin='anonymous';
+    img.onload=function(){useImg(img)};
+    img.onerror=function(){fail()};
+    img.src=item.url;
+  });
+}
+function libRender(items){
+  libGrid.innerHTML='';
+  items.forEach(function(item){
+    var b=document.createElement('button');b.type='button';b.className='libcard';
+    b.innerHTML='<img alt="" loading="lazy"><div class="ln"></div><div class="ls"></div><div class="lerr"></div>';
+    var im=b.querySelector('img');
+    im.src=item.url;
+    im.onerror=function(){b.style.display='none'};
+    b.querySelector('.ln').textContent=item.name;
+    b.querySelector('.ls').textContent=item.sub||'';
+    b.addEventListener('click',function(){libLoadRemote(item,b)});
+    libGrid.appendChild(b);
+  });
+}
+function libLoadTemplates(){
+  if(libBusy)return;libBusy=true;
+  setStatus('libStatus','Loading popular templates from Imgflip…','info');
+  fetch('https://api.imgflip.com/get_memes').then(function(r){return r.json()}).then(function(j){
+    libBusy=false;
+    var memes=(j&&j.data&&j.data.memes)||[];
+    if(!memes.length){setStatus('libStatus','No templates came back — tap "Show popular templates" to try again.','err');return}
+    libTemplatesLoaded=true;
+    libRender(memes.slice(0,36).map(function(m){return{name:m.name,url:m.url,sub:'Meme template · Imgflip'}}));
+    setStatus('libStatus','Tap any template to load it into the editor.','ok');
+  }).catch(function(){
+    libBusy=false;
+    setStatus('libStatus','Could not load templates — check your connection and tap "Show popular templates" to try again.','err');
+  });
+}
+$('libShowTemplates').addEventListener('click',function(){
+  Array.prototype.forEach.call($('chipRow').children,function(c){c.classList.remove('on')});
+  libLoadTemplates();
+});
+libPanel.addEventListener('toggle',function(){
+  if(libPanel.open&&!libTemplatesLoaded)libLoadTemplates();
+});
+var CHARACTERS=[
+ ['🐸 Pepe Frog','Pepe frog meme'],
+ ['🎮 Doom Guy','Doomguy'],
+ ['😶 Wojak / Feels Guy','Wojak'],
+ ['🐶 Doge','Doge meme'],
+ ['💪 Chad','Chad meme'],
+ ['😏 Trollface','Trollface'],
+ ['👶 Success Kid','Success Kid meme'],
+ ['😾 Grumpy Cat','Grumpy Cat'],
+ ['🎤 Drake','Drake meme'],
+ ['😐 NPC','NPC Wojak meme'],
+ ['🗿 Gigachad','Gigachad'],
+ ['👹 Shrek','Shrek'],
+ ['🐸 Kermit','Kermit the Frog'],
+ ['🔥 This Is Fine Dog','This is fine dog meme']
+];
+var chipRow=$('chipRow');
+CHARACTERS.forEach(function(ch){
+  var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=ch[0];
+  b.addEventListener('click',function(){
+    if(libBusy)return;
+    Array.prototype.forEach.call(chipRow.children,function(c){c.classList.remove('on')});
+    b.classList.add('on');
+    libBusy=true;
+    setStatus('libStatus','Searching Openverse for '+ch[0]+'…','info');
+    fetch('https://api.openverse.org/v1/images/?q='+encodeURIComponent(ch[1])+'&page_size=24').then(function(r){
+      if(r.status===429)throw new Error('throttled');
+      return r.json();
+    }).then(function(j){
+      libBusy=false;
+      var res=((j&&j.results)||[]).filter(function(x){return x&&x.url});
+      if(!res.length){libGrid.innerHTML='';setStatus('libStatus','No pictures came back for '+ch[0]+' — try another character.','err');return}
+      libRender(res.map(function(x){
+        var lic=x.license?('License: '+String(x.license).toUpperCase()+(x.license_version?' '+x.license_version:'')):'License: see source';
+        return{name:(x.title||ch[0]).slice(0,60),url:x.url,sub:lic+' · Openverse'+(x.creator?' · by '+x.creator:'')};
+      }));
+      setStatus('libStatus','Tap any picture to load it into the editor. License is shown under each one.','ok');
+    }).catch(function(e){
+      libBusy=false;
+      if(e&&e.message==='throttled'){setStatus('libStatus','Openverse is busy right now (free search limit) — wait a few seconds and tap the character again.','err')}
+      else{setStatus('libStatus','Character search failed — check your connection and tap the character again.','err')}
+    });
+  });
+  chipRow.appendChild(b);
 });
 
 ['preview','dlFallbackImg','gifFallbackImg'].forEach(function(id){var el=$(id);if(el){el.addEventListener('contextmenu',function(e){e.preventDefault();toast('🔒 Demo preview — downloads unlock with Creator Bundle $49.99/mo');});el.style.webkitTouchCallout='none';el.draggable=false;}});
